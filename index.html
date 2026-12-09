@@ -747,6 +747,13 @@ body.has-gbar main { padding-bottom: 220px; }
 @media (max-width: 700px) { .dsteps li { grid-template-columns: 30px 1fr; } .dmin, .dsteps li .btn { grid-column: 2; justify-self: start; } }
 .stepnow { display: flex; gap: 10px; align-items: center; background: var(--plum); color: var(--on-plum); padding: 12px 20px; font-size: 17px; }
 .stepnow .ico svg { width: 22px; height: 22px; }
+
+/* Crédits */
+.credit { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; padding: 18px 16px 22px; margin-top: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; }
+.credit span + span::before, .credit a::before { content: "|"; margin-right: 16px; color: var(--line); }
+.credit a { color: var(--plum-ink); }
+body.has-gbar .credit { padding-bottom: 200px; }
+@media print { .credit { border: 0; } }
 </style>
 </head>
 <body>
@@ -756,16 +763,18 @@ body.has-gbar main { padding-bottom: 220px; }
   <div class="topr" id="topr"></div>
 </div></header>
 <main id="main" class="wrap" tabindex="-1"><div class="loading">Chargement…</div></main>
+<footer id="credit" class="credit"></footer>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-<script src="config.js?v=202612091236"></script>
+<script src="config.js?v=202612091345"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="js/icons.js?v=202612091236"></script>
-<script src="js/content.js?v=202612091236"></script>
-<script src="js/jeu-contenu.js?v=202612091236"></script>
-<script src="js/store.js?v=202612091236"></script>
+<script src="js/icons.js?v=202612091345"></script>
+<script src="js/content.js?v=202612091345"></script>
+<script src="js/jeu-contenu.js?v=202612091345"></script>
+<script src="js/store.js?v=202612091345"></script>
 <script src="vendor/jszip.min.js"></script>
-<script src="js/gabarit.js?v=202612091236"></script>
-<script src="js/docs.js?v=202612091236"></script>
-<script src="js/app.js?v=202612091236"></script>
+<script src="js/gabarit.js?v=202612091345"></script>
+<script src="js/docs.js?v=202612091345"></script>
+<script src="js/credits.js?v=202612091345"></script>
+<script src="js/app.js?v=202612091345"></script>
 </body>
 </html>
