@@ -73,6 +73,11 @@ window.DOCS = (() => {
     if (!data && window.GABARIT_WORD) data = Uint8Array.from(atob(window.GABARIT_WORD), c => c.charCodeAt(0));
     if (!data) throw Object.assign(new Error("gabarit"), { why: "Le gabarit Word est introuvable. Vérifiez que assets/gabarit.docx et js/gabarit.js sont en ligne." });
     const zip = await JSZip.loadAsync(data);
+    // Pied de page : crédits de la création (js/credits.js), suivis du numéro de page
+    if (window.ATELIER_CREDIT_TEXTE) for (const nm of Object.keys(zip.files).filter(f => /^word\/footer\d*\.xml$/.test(f))) {
+      const fx = await zip.file(nm).async("string"), t = x(window.ATELIER_CREDIT_TEXTE) + " ";
+      zip.file(nm, fx.replace(/>Apprivoiser les iA <\/w:t>/, ">" + t + "</w:t>"));
+    }
     let rels = await zip.file("word/_rels/document.xml.rels").async("string");
     const addRel = (type, target, ext) => { const id = "rIdP" + (rels.match(/rIdP\d+/g) || []).length; rels = rels.replace("</Relationships>", `<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/${type}" Target="${x(target)}"${ext ? ' TargetMode="External"' : ""}/></Relationships>`); return id; };
     const finish = async (body, filename, opt = {}) => {
