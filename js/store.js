@@ -72,7 +72,7 @@ window.makeStore = (() => {
     const DEL = fs.deleteField();
     return {
       kind: "firebase", DEL, tabId, me: async () => user.uid,
-      onDoc(path, cb) { fs.onSnapshot(fs.doc(db, path), s => cb(s.exists() ? s.data() : null), e => { console.warn(e); window.toast && window.toast("Connexion perdue avec la séance. Rechargez la page."); }); },
+      onDoc(path, cb, onErr) { fs.onSnapshot(fs.doc(db, path), s => cb(s.exists() ? s.data() : null), e => { console.warn(e); if (onErr) onErr(e); else window.toast && window.toast("Connexion perdue avec la séance. Rechargez la page."); }); },
       onCol(path, cb) { fs.onSnapshot(fs.collection(db, path), s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))), e => console.warn(e)); },
       async merge(path, data) { await fs.setDoc(fs.doc(db, path), data, { merge: true }); },
       async add(col, data) { const r = await fs.addDoc(fs.collection(db, col), data); return r.id; },
