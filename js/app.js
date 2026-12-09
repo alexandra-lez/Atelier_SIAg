@@ -1148,11 +1148,20 @@ function bindProjOnce() {
 applyDeck(null);
 
 /* Abonnement au document de mon équipe (participant) */
+function teamLoading() {
+  if (!ST.tdocErr) return `<div class="loading">Connexion à la fiche de l’équipe…</div>`;
+  const perm = /permission/.test(ST.tdocErr);
+  return `<section class="card narrow"><h2>${ico("lock")}La fiche de l’équipe ne s’ouvre pas</h2>
+    <p>${perm ? "Firebase refuse l’accès aux fiches d’équipe (permission-denied). La personne qui anime doit publier les règles du fichier firestore.rules dans la console Firebase (Firestore Database, onglet Règles, puis Publier), attendre une minute, puis vous pourrez réessayer." : "La connexion a échoué (" + esc(ST.tdocErr) + "). Vérifiez la connexion Internet."}</p>
+    <button class="btn" type="button" onclick="location.reload()">Réessayer</button></section>`;
+}
 function ensureTeamSub() {
   const t = myTeam();
   if (!t || ST.tsub === ST.code + "/" + t) return;
   const key = ST.code + "/" + t; ST.tsub = key; ST.tdoc = null;
-  ST.store.onDoc(P("equipes/" + t), d => { if (ST.tsub !== key) return; ST.tdoc = d || {}; render(); });
+  ST.tdocErr = null;
+  ST.store.onDoc(P("equipes/" + t), d => { if (ST.tsub !== key) return; ST.tdocErr = null; ST.tdoc = d || {}; render(); },
+    e => { if (ST.tsub !== key) return; ST.tdocErr = (e && e.code) || "erreur"; ST.tsub = null; render(); });
 }
 /* Écriture dans le document d'équipe, avec mise à jour immédiate de l'écran */
 function tw(patch, team) {
@@ -1220,7 +1229,7 @@ function renderJeu(tabsTop) {
       ST.secT = setTimeout(() => { const l = ST.secNew || []; ST.secNew = []; if (l.length) toast((l.length > 1 ? "Nouvelles sections offertes : " : "Nouvelle section offerte : ") + l.join(", ") + ".", 6000); }, 900); }
   }
   ST.lastSig = sig;
-  const key = "j:" + ST.jsub + ":" + t + ":" + !!ST.tdoc + ":" + sig;
+  const key = "j:" + ST.jsub + ":" + t + ":" + !!ST.tdoc + ":" + ST.tdocErr + ":" + sig;
   if (ST.built !== key) {
     ST.built = key;
     const col = TEAM[t] ? TEAM[t].c : "var(--plum)";
@@ -1229,7 +1238,7 @@ function renderJeu(tabsTop) {
       <p class="jsync note" id="jsync"></p></section>
       <nav class="jsubs" aria-label="Sections du jeu">${JSUBS.filter(([k]) => subOn[k]).map(([k, nm, ic]) => `<button type="button" data-jsub="${k}" aria-current="${ST.jsub === k ? "page" : "false"}">${ico(ic)}<span>${nm}</span></button>`).join("")}</nav><div id="jdiable"></div>`;
     let body = "";
-    if (!ST.tdoc) body = `<div class="loading">Connexion au plateau de l’équipe…</div>`;
+    if (!ST.tdoc) body = teamLoading();
     else if (ST.jsub === "plateau") body = `<div id="jsteps" class="jsteps"></div>
       <div class="jgrid"><section class="jcol"><h2 class="jh">Cartes à classer</h2><div class="jpioche" id="jpioche" data-drop="pioche"></div></section>
         <section class="jcol"><h2 class="jh">Plateau</h2><div class="jboard" id="jboard">
@@ -1468,12 +1477,12 @@ function renderCaia(tabsTop) {
   const k = CSTEPS[ST.cstep];
   if (!galOpen()) ST.csub = "fiche";
   const gv = ST.csub === "gal";
-  const key = "c:" + k + ":" + t + ":" + !!ST.tdoc + ":" + galOpen() + ":" + gv;
+  const key = "c:" + k + ":" + t + ":" + !!ST.tdoc + ":" + ST.tdocErr + ":" + galOpen() + ":" + gv;
   if (ST.built !== key) {
     ST.built = key;
     const col = TEAM[t] ? TEAM[t].c : "var(--plum)";
     const gnav = galOpen() ? `<nav class="jsubs" aria-label="Vues de la partie 3"><button type="button" data-csub="fiche" aria-current="${gv ? "false" : "page"}">${ico("edit")}<span>Notre fiche</span></button><button type="button" data-csub="gal" aria-current="${gv ? "page" : "false"}">${ico("forum")}<span>Galerie des CAIA</span></button></nav>` : "";
-    let body = gnav + (!ST.tdoc ? `<div class="loading">Connexion à la fiche de l’équipe…</div>` : gv ? `<section class="card" id="cgal"></section>` : `<div class="cgrid"><nav class="csteps card" id="csteps" aria-label="Étapes de la fiche"></nav><section class="cmain card" id="cmain">${caiaStepHTML(k)}</section></div>`);
+    let body = gnav + (!ST.tdoc ? `${teamLoading()}` : gv ? `<section class="card" id="cgal"></section>` : `<div class="cgrid"><nav class="csteps card" id="csteps" aria-label="Étapes de la fiche"></nav><section class="cmain card" id="cmain">${caiaStepHTML(k)}</section></div>`);
     $("main").innerHTML = tabsTop + `<div class="tabbody caia-root"><section class="jhead" style="--tc:${col}"><div><p class="kicker">Partie 3 | Équipe ${esc(tName(t))}</p><h1>Créer notre compétence d’agent IA (CAIA)</h1>
       <p class="lead">Transformez un usage placé dans « À adopter » en procédure réutilisable. L’assistant vous guide rubrique par rubrique; toute l’équipe remplit la même fiche.</p></div><p class="jsync note" id="csync"></p></section>${body}</div>`;
     bindTabs(); if (!gv) bindCaiaStep(k);
