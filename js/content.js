@@ -221,7 +221,29 @@ window.CONTENT = (() => {
     { id: "E", nm: "Forêt", c: "#447B5A" },
     { id: "F", nm: "Lime", c: "#7FA83F" },
     { id: "G", nm: "Ardoise", c: "#5E6B73" },
-    { id: "H", nm: "Aurore", c: "#C2577A" }
+    { id: "H", nm: "Aurore", c: "#C2577A" },
+    { id: "I", nm: "Lagune", c: "#2B7A78" },
+    { id: "J", nm: "Ocre", c: "#A8742A" },
+    { id: "K", nm: "Améthyste", c: "#6A4C93" },
+    { id: "L", nm: "Brique", c: "#9C4A3A" },
+    { id: "M", nm: "Nuit", c: "#1F3A4D" },
+    { id: "N", nm: "Mousse", c: "#5B6E2F" },
+    { id: "O", nm: "Framboise", c: "#A23B5C" },
+    { id: "P", nm: "Sauge", c: "#5F7F68" },
+    { id: "Q", nm: "Cobalt", c: "#2F5D8A" },
+    { id: "R", nm: "Ambre", c: "#B07A1C" },
+    { id: "S", nm: "Jade", c: "#1E7F5C" },
+    { id: "T", nm: "Grenat", c: "#7E2E3F" },
+    { id: "U", nm: "Pétrole", c: "#24525B" },
+    { id: "V", nm: "Cannelle", c: "#8E5A36" },
+    { id: "W", nm: "Lilas", c: "#7D6AA3" },
+    { id: "X", nm: "Olive", c: "#6B7A2A" },
+    { id: "Y", nm: "Corail", c: "#C0563F" },
+    { id: "Z", nm: "Acier", c: "#4F6470" },
+    { id: "AA", nm: "Menthe", c: "#3E8E6E" },
+    { id: "AB", nm: "Bordeaux", c: "#6E2C42" },
+    { id: "AC", nm: "Safran", c: "#B5852A" },
+    { id: "AD", nm: "Indigo", c: "#3C3F86" }
   ];
 
   SOURCES.sort((a, b) => a.localeCompare(b, "fr"));
