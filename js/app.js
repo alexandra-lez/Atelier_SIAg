@@ -819,7 +819,7 @@ function deckEditorHTML() {
       <div id="bankList"></div></aside></div></details>
     <section class="card wide" id="kitCard"><div class="row between"><h2>${ico("download")}Jouer sur table</h2></div>
       <p class="note">Téléchargez tout le jeu en Word, avec votre gabarit, pour le jouer sans appareil : les cartes recto verso (dans le bon ordre pour l’impression recto verso automatique), le plateau à quatre quadrants, les jetons, les cartes de vote éclair, la feuille d’équipe, la fiche CAIA à remplir et le guide d’animation. Le kit reprend les cartes de la séance, les termes de votre établissement et les durées du déroulement.</p>
-      <div class="row"><label class="f inl"><span>Nombre d’équipes</span><input type="number" id="kitN" min="1" max="12" value="6"></label><span style="flex:1"></span><button class="btn" type="button" id="kitDl">${ico("download")}<span>Télécharger le kit (ZIP de 4 fichiers Word)</span></button></div></section>`;
+      <div class="row"><label class="f inl"><span>Nombre d’équipes</span><input type="number" id="kitN" min="1" max="30" value="6"></label><span style="flex:1"></span><button class="btn" type="button" id="kitDl">${ico("download")}<span>Télécharger le kit (ZIP de 4 fichiers Word)</span></button></div></section>`;
 }
 function deckDraftFromSession() { const r = rawDeck(ST.session); ST.draft = copyDeck({ pack: (ST.session.deck && ST.session.deck.pack) || "personnel", cartes: r.cartes, defis: r.defis }); ST.draftDirty = false; }
 function paintDeckEditor() {
@@ -1052,7 +1052,7 @@ async function applyChoix() {
 function choixAdminHTML() {
   return `<div class="choixadm" id="choixAdm"><h3 class="ch3">Ou laissez chaque personne choisir son équipe</h3>
     <p class="note">Utile surtout sans la partie 1. Les équipes s’affichent sur les appareils; chaque personne clique sur celle qu’elle veut rejoindre. Gardez cet écran ouvert : c’est lui qui confirme les choix.</p>
-    <div class="row"><label class="f inl"><span>Nombre d’équipes</span><select id="chN">${[2, 3, 4, 5, 6, 7, 8, 9, 10].filter(n => n <= C.TEAMS.length).map(n => `<option ${n === 4 ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+    <div class="row"><label class="f inl"><span>Nombre d’équipes</span><select id="chN">${Array.from({ length: C.TEAMS.length - 1 }, (_, i) => i + 2).map(n => `<option ${n === 4 ? "selected" : ""}>${n}</option>`).join("")}</select></label>
       <label class="f inl"><span>Maximum par équipe</span><select id="chMax">${[3, 4, 5, 6, 7, 8].map(n => `<option ${n === 6 ? "selected" : ""}>${n}</option>`).join("")}</select></label>
       <button class="btn" type="button" id="chOpen">${ico("group")}<span>Ouvrir le choix des équipes</span></button><button class="btn ghost" type="button" id="chClose" hidden>Fermer le choix</button></div>
     <p class="note" id="chMsg" role="status"></p></div>`;
@@ -1776,7 +1776,7 @@ function bindPartiesAdmin() {
   $("swGal").onchange = e => write(P(""), { caia: { galerie: e.target.checked } });
   $("projOpen").onclick = () => openProj("heat"); $("projGal").onclick = () => openProj("galerie");
   bindTimer(); bindDiable(); bindDeckEditor();
-  $("kitDl").onclick = () => busy($("kitDl"), "…", () => DOCS.kitTable({ titre: "Apprivoiser l’IA générative", nTeams: Math.max(1, Math.min(12, +$("kitN").value || 6)), deroule: steps().map(s => ({ nm: s.nm, min: stepMin(s), d: s.d, table: s.table, anim: s.anim })) }));
+  $("kitDl").onclick = () => busy($("kitDl"), "…", () => DOCS.kitTable({ titre: "Apprivoiser l’IA générative", nTeams: Math.max(1, Math.min(30, +$("kitN").value || 6)), deroule: steps().map(s => ({ nm: s.nm, min: stepMin(s), d: s.d, table: s.table, anim: s.anim })) }));
   $("dvBox").insertAdjacentHTML("afterend", `<div class="row"><button class="btn ghost small" type="button" id="projDv">${ico("chart")}<span>Projeter</span></button></div>`); $("projDv").onclick = () => openProj("diable");
   $("mecTri").onchange = () => { $("mec").dataset.h = ""; paintParties(); };
   $("dlSynth").onclick = () => busy($("dlSynth"), "…", () => DOCS.syntheseJeu(synthData(), ST.code));
