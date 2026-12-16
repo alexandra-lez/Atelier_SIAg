@@ -745,7 +745,7 @@ body.has-gbar main { padding-bottom: 220px; }
 #tmSteps .dmin input { width: 72px; min-width: 0; padding: 6px 8px; min-height: 40px; border: 1.5px solid var(--line); border-radius: 8px; font: inherit; }
 #admTimer { overflow: hidden; }
 @media (max-width: 700px) { .dsteps li { grid-template-columns: 30px 1fr; } .dmin, .dsteps li .btn { grid-column: 2; justify-self: start; } }
-.stepnow { display: flex; gap: 10px; align-items: center; background: var(--plum); color: var(--on-plum); padding: 12px 20px; font-size: 17px; }
+.stepnow { display: flex; max-width: 720px; margin: 18px auto 0; border-radius: 12px; gap: 10px; align-items: center; background: var(--plum); color: var(--on-plum); padding: 12px 20px; font-size: 17px; }
 .stepnow .ico svg { width: 22px; height: 22px; }
 
 /* Crédits */
@@ -754,6 +754,24 @@ body.has-gbar main { padding-bottom: 220px; }
 .credit a { color: var(--plum-ink); }
 body.has-gbar .credit { padding-bottom: 200px; }
 @media print { .credit { border: 0; } }
+
+/* Choix libre des équipes */
+.choixgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-top: 10px; }
+.choixt { font: inherit; text-align: left; display: grid; gap: 4px; padding: 14px; border-radius: 14px; border: 2px solid var(--line); border-left: 8px solid var(--tc); background: var(--surface); color: var(--fg); cursor: pointer; min-height: 44px; }
+.choixt:hover:not(:disabled), .choixt:focus-visible { border-color: var(--tc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tc) 25%, transparent); }
+.choixt:disabled { cursor: default; opacity: .6; } .choixt.cur { opacity: 1; background: var(--plum-soft); border-color: var(--plum); }
+.choixt b { font-size: 17px; } .choixt small { color: var(--muted); font-weight: 700; } .choixm { font-size: 14px; color: var(--muted); }
+.choixwait { display: flex; gap: 8px; align-items: center; background: var(--gold-soft); border-radius: 10px; padding: 10px 12px; }
+.choixadm { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 10px; }
+
+/* Banque de cartes */
+.deckcols { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 1000px) { .deckcols { grid-template-columns: 1fr; } }
+.bank { position: sticky; top: 12px; border: 1.5px solid var(--line); border-radius: 14px; padding: 12px; background: var(--soft2); display: grid; gap: 8px; max-height: calc(100vh - 40px); overflow: auto; }
+.bank input, .bank select { width: 100%; }
+.bankg { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--plum-ink); margin: 10px 0 2px; }
+.banki { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 8px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.banki div { display: grid; gap: 2px; } .banki small { color: var(--muted); font-size: 13px; } .banki.has { opacity: .55; }
 </style>
 </head>
 <body>
@@ -765,16 +783,16 @@ body.has-gbar .credit { padding-bottom: 200px; }
 <main id="main" class="wrap" tabindex="-1"><div class="loading">Chargement…</div></main>
 <footer id="credit" class="credit"></footer>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-<script src="config.js?v=202612091345"></script>
+<script src="config.js?v=202612161207"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="js/icons.js?v=202612091345"></script>
-<script src="js/content.js?v=202612091345"></script>
-<script src="js/jeu-contenu.js?v=202612091345"></script>
-<script src="js/store.js?v=202612091345"></script>
+<script src="js/icons.js?v=202612161207"></script>
+<script src="js/content.js?v=202612161207"></script>
+<script src="js/jeu-contenu.js?v=202612161207"></script>
+<script src="js/store.js?v=202612161207"></script>
 <script src="vendor/jszip.min.js"></script>
-<script src="js/gabarit.js?v=202612091345"></script>
-<script src="js/docs.js?v=202612091345"></script>
-<script src="js/credits.js?v=202612091345"></script>
-<script src="js/app.js?v=202612091345"></script>
+<script src="js/gabarit.js?v=202612161207"></script>
+<script src="js/docs.js?v=202612161207"></script>
+<script src="js/credits.js?v=202612161207"></script>
+<script src="js/app.js?v=202612161207"></script>
 </body>
 </html>
