@@ -81,7 +81,7 @@ function deep(base, patch) { const o = { ...(base || {}) }; for (const k of Obje
   ST.me = await ST.store.me();
   window.addEventListener("hashchange", route);
   window.addEventListener("resize", () => { if (ST.built && ST.built.startsWith("p:")) paintHelp(); });
-  bindJeuOnce(); bindCaiaOnce(); bindGlobalOnce(); bindProjOnce();
+  bindJeuOnce(); bindCaiaOnce(); bindGlobalOnce(); bindProjOnce(); bindChoixOnce();
   route();
   setInterval(simTick, 1300);
 })();
@@ -330,10 +330,11 @@ function renderPart() {
 /* ---------- En attente des équipes (atelier sans la partie 1) ---------- */
 function renderWaiting() {
   brand("Atelier | Apprivoiser les iA");
-  const et = etapeOf(), key = "wait:" + partOn(2) + partOn(3) + ctxSig + (et ? et.id : "");
+  const et = etapeOf(), key = "wait:" + partOn(2) + partOn(3) + ctxSig + (et ? et.id : "") + choixSig();
   if (ST.built === key) return; ST.built = key;
   const parts = PARTIES.filter(([k]) => partOn(+k.slice(1)));
-  $("main").innerHTML = (et ? `<div class="stepnow" role="status">${ico("play")}<span><b>Étape en cours : ${esc(DK[et.k].nm)}.</b> L’animation vous ajoute à une équipe; votre écran changera tout seul.</span></div>` : "") + hero(`<h1 class="display sm">Bienvenue, ${esc(me().prenom || "")}</h1><p class="lead">L’animation va bientôt former les équipes. Votre équipe apparaîtra ici, puis les activités s’ouvriront au fil de l’atelier.</p>`, "welcome-hero")
+  $("main").innerHTML = hero(`<h1 class="display sm">Bienvenue, ${esc(me().prenom || "")}</h1><p class="lead">${choixOpen() ? "Choisissez votre équipe ci-dessous. Les activités s’ouvriront ensuite au fil de l’atelier." : "L’animation va bientôt former les équipes. Votre équipe apparaîtra ici, puis les activités s’ouvriront au fil de l’atelier."}</p>`, "welcome-hero") + (et ? `<div class="stepnow" role="status">${ico("play")}<span><b>Étape en cours : ${esc(DK[et.k].nm)}.</b> ${choixOpen() ? "Choisissez votre équipe ci-dessous; votre écran changera ensuite" : "L’animation vous ajoute à une équipe; votre écran changera"} tout seul.</span></div>` : "")
+    + (choixOpen() && allTeams().length ? choixTeamsHTML() : "")
     + `<section class="card narrow"><h2>${ico("hourglass")}Au programme</h2><ol class="plain">${parts.map(([, nm, d]) => `<li><b>${esc(nm)}</b><br><span class="note">${esc(d)}</span></li>`).join("")}</ol>
       ${C.BESOINS.length ? `<h3 class="ch3">À avoir sous la main</h3><ul class="plain">${C.BESOINS.map(b => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}</section>`;
 }
@@ -538,7 +539,7 @@ function renderTabs() {
   if (ST.tab === "jeu") { delete $("main").dataset.tabs; return renderJeu(tabsHTML(tabs, fresh)); }
   if (ST.tab === "caia") { delete $("main").dataset.tabs; return renderCaia(tabsHTML(tabs, fresh)); }
   brand(partOn(1) ? "PARTIE 1 | Mon portrait de personne utilisatrice" : "Atelier | Mon équipe");
-  const key = "t:" + ST.tab + ":" + groupReady + ":" + teamReady + ":" + (ST.tab === "groupe" ? JSON.stringify(pub) : ST.tab === "equipe" ? t + JSON.stringify(pub.roster || {}) : "") + ":" + fresh.groupe + fresh.equipe;
+  const key = "t:" + ST.tab + ":" + groupReady + ":" + teamReady + ":" + (ST.tab === "groupe" ? JSON.stringify(pub) : ST.tab === "equipe" ? t + JSON.stringify(pub.roster || {}) + choixSig() : "") + ":" + fresh.groupe + fresh.equipe;
   if (ST.tab === "portrait") {
     if (!(ST.built || "").startsWith("p:portrait")) { ST.pst = POR_I; ST.built = null; }
     $("main").dataset.tabs = "1";
@@ -547,7 +548,7 @@ function renderTabs() {
   if (ST.built === key) return;
   ST.built = key;
   const body = ST.tab === "groupe" ? (groupReady ? groupHTML(pub) : `<div class="empty">${ico("hourglass")}<p>Le portrait du groupe apparaîtra quand l'animation le partagera.</p></div>`)
-    : (teamReady ? teamHTML(t, pub) : `<div class="empty">${ico("hourglass")}<p>Votre équipe apparaîtra ici quand l'animation formera les équipes.</p></div>`);
+    : (teamReady ? teamHTML(t, pub) + (choixOpen() ? choixTeamsHTML() : "") : choixOpen() && allTeams().length ? choixTeamsHTML() : `<div class="empty">${ico("hourglass")}<p>Votre équipe apparaîtra ici quand l'animation formera les équipes.</p></div>`);
   $("main").innerHTML = tabsHTML(tabs, fresh) + `<div class="tabbody">${body}</div>`;
   bindTabs();
 }
@@ -639,7 +640,7 @@ function renderAdmin() {
       <section class="card wide"><div class="row between"><h2>${ico("group")}Les équipes</h2><div class="tctl"><label>Équipes de <select id="tsize"><option>3</option><option selected>4</option><option>5</option><option>6</option></select> personnes</label>
           <button class="btn" id="formBtn" type="button">${ico("shuffle")}<span id="formL">Former les équipes</span></button><button class="btn ghost" id="dlTeams" type="button" hidden>${ico("download")}<span>Liste en Word</span></button></div></div>
         <p class="note">Les personnes en présence et à distance sont réparties séparément, sans jamais être mélangées. Dans chaque groupe, l'outil mélange les fonctions, les niveaux d'usage et les niveaux de confiance; ces informations ne sont jamais affichées, seulement les prénoms. Les équipes apparaissent aussitôt sur l'appareil des personnes.</p>
-        <div id="teams"></div><p class="note" id="moveHelp"></p></section>
+        <div id="teams"></div><p class="note" id="moveHelp"></p>${choixAdminHTML()}</section>
       ${partiesAdminHTML()}
       <details class="card wide sim"><summary><h2>${ico("science")}S'exercer avec des participants fictifs</h2></summary><p class="note">Ajoutez des participants fictifs : ils remplissent leur portrait peu à peu, ce qui vous permet de voir l'avancement, le portrait du groupe et la formation des équipes.</p>
         <div class="row"><button class="btn ghost" id="simAdd" type="button">Ajouter 8 participants fictifs</button><button class="btn ghost" id="simDel" type="button">Retirer les participants fictifs</button><span class="note" id="simCount"></span></div></details>
@@ -649,13 +650,14 @@ function renderAdmin() {
     if (!$("qr").innerHTML) { $("qr").hidden = true; $("qr").parentElement.classList.add("noqr"); }
     $("copyLink").onclick = () => copyText(joinURL());
     $("showGroup").onchange = e => write(P(""), { showGroup: e.target.checked });
+    bindChoixAdmin();
     $("formBtn").onclick = () => { if (allTeams().length && !ST.reform) { ST.reform = true; $("formL").textContent = "Confirmer : tout reformer"; setTimeout(() => { ST.reform = false; paintAdmin(); }, 4000); return; } ST.reform = false; formTeams(+$("tsize").value || 4); };
     $("dlTeams").onclick = () => busy($("dlTeams"), "…", () => DOCS.teams(allTeams().map(t => ({ nm: tName(t), mode: MODE_NM[teamMode(t) || "presence"], m: members(t).map(([, p]) => p.prenom || "Sans prénom") })), ST.code));
     $("simAdd").onclick = () => simAdd(8); $("simDel").onclick = simDel;
     bindPartiesAdmin(); bindSetup();
     $("wipe1").onclick = () => { $("wipe2").hidden = false; $("wipe2").focus(); }; $("wipe2").onclick = wipe;
   }
-  paintAdmin(); publish(); autoTeams();
+  paintAdmin(); publish(); autoTeams(); applyChoix();
 }
 function paintAdmin() {
   const ppl = people().map(([, p]) => p), n = ppl.length, done = ppl.filter(portraitDone).length;
@@ -804,9 +806,17 @@ function deckEditorHTML() {
   return `<details class="card wide" id="deckDet"><summary><h2>${ico("edit")}Les cartes du jeu</h2></summary>
     <p class="note">Choisissez un paquet adapté à votre public, puis modifiez, ajoutez ou retirez des cartes, des variantes « Et si… » et des défis. Vous pouvez écrire {outil}, {plateforme} ou {cadre} : ces mots seront remplacés par les termes de votre établissement. Préparez les cartes avant d’ouvrir le jeu : les cartes retirées disparaissent des plateaux.</p>
     <div class="row"><label class="f inl"><span>Paquet</span><select id="deckPack">${Object.entries(J.PAQUETS).map(([k, p]) => `<option value="${k}">${esc(p.nm)} (${p.cartes.length} cartes)</option>`).join("")}</select></label>
-      <button class="btn ghost small" type="button" id="deckLoad">Charger ce paquet</button><span style="flex:1"></span>
+      <button class="btn ghost small" type="button" id="deckLoad">Charger ce paquet</button><button class="btn ghost small" type="button" id="deckEmpty">Partir d’un paquet vide</button><span style="flex:1"></span>
       <button class="btn ghost small" type="button" id="deckUndo">Annuler les modifications</button><button class="btn small" type="button" id="deckSave">${ico("check")}<span>Enregistrer pour la séance</span></button></div>
-    <p class="note" id="deckMsg" role="status"></p><div id="deckEd"></div></details>
+    <p class="note" id="deckMsg" role="status"></p>
+    <div class="deckcols"><div id="deckEd"></div>
+    <aside class="bank" aria-label="Banque de cartes"><h3 class="ch3">Banque de cartes</h3>
+      <p class="note">Puisez des mises en situation dans tous les paquets et ajoutez-les à votre jeu. Pour créer une nouvelle catégorie, écrivez son nom ci-dessous : les cartes ajoutées la recevront.</p>
+      <label class="f"><span>Catégorie des cartes ajoutées</span><input type="text" id="bankCat" list="deckCats" maxlength="40" placeholder="Vide : garder la catégorie d’origine"></label>
+      <button class="btn ghost small" type="button" id="bankNew">+ Nouvelle carte dans cette catégorie</button>
+      <div class="row"><label class="f inl"><span>Paquet</span><select id="bankPack"><option value="">Tous les paquets</option>${Object.entries(J.PAQUETS).map(([k, p]) => `<option value="${k}">${esc(p.nm)}</option>`).join("")}</select></label>
+        <label class="f inl grow"><span>Chercher</span><input type="text" id="bankQ" placeholder="Mot-clé" autocomplete="off"></label></div>
+      <div id="bankList"></div></aside></div></details>
     <section class="card wide" id="kitCard"><div class="row between"><h2>${ico("download")}Jouer sur table</h2></div>
       <p class="note">Téléchargez tout le jeu en Word, avec votre gabarit, pour le jouer sans appareil : les cartes recto verso (dans le bon ordre pour l’impression recto verso automatique), le plateau à quatre quadrants, les jetons, les cartes de vote éclair, la feuille d’équipe, la fiche CAIA à remplir et le guide d’animation. Le kit reprend les cartes de la séance, les termes de votre établissement et les durées du déroulement.</p>
       <div class="row"><label class="f inl"><span>Nombre d’équipes</span><input type="number" id="kitN" min="1" max="12" value="6"></label><span style="flex:1"></span><button class="btn" type="button" id="kitDl">${ico("download")}<span>Télécharger le kit (ZIP de 4 fichiers Word)</span></button></div></section>`;
@@ -829,10 +839,44 @@ function paintDeckEditor() {
         <label class="f"><span>Questions pour lancer la discussion</span><input type="text" data-de="d|${i}|q" value="${esc(x.q || "")}" maxlength="240"></label></div>
       <div class="dedb"><button type="button" class="btn danger small" data-dedel="d|${i}" aria-label="Retirer le défi ${i + 1}">${ico("delete")}</button></div></div>`).join("")}</div>
     <button type="button" class="btn ghost small" data-deadd="d">+ Ajouter un défi</button>`;
+  paintBank();
+}
+
+/* Banque de cartes : toutes les mises en situation et tous les défis des paquets */
+function bankItems() {
+  const out = [];
+  Object.entries(TPL.P).forEach(([pk, P0]) => {
+    P0.cartes.forEach(c => out.push({ key: pk + ":" + c.id, type: "c", pk, cat: c.cat, t: c.t, txt: c.txt, v: c.v || "" }));
+    (P0.defis || []).forEach(d => out.push({ key: pk + ":" + d.id, type: "d", pk, cat: "DÉFI", t: d.t, txt: d.txt, q: d.q || "" }));
+  });
+  return out;
+}
+function paintBank() {
+  if (!$("bankList") || !ST.draft) return;
+  const pk = $("bankPack").value, q = $("bankQ").value.trim().toLowerCase(), d = ST.draft;
+  const used = new Set(d.cartes.map(c => c.src || "").concat(d.defis.map(x => x.src || "")).filter(Boolean));
+  const usedT = new Set(d.cartes.map(c => (c.t || "").trim()).concat(d.defis.map(x => (x.t || "").trim())));
+  const list = bankItems().filter(x => (!pk || x.pk === pk) && (!q || (x.t + " " + x.txt + " " + x.cat).toLowerCase().includes(q)));
+  const groups = {}; list.forEach(x => { const g = J.PAQUETS[x.pk].nm + " | " + (x.type === "d" ? "Défis" : x.cat); (groups[g] = groups[g] || []).push(x); });
+  setHTML($("bankList"), Object.entries(groups).map(([g, xs]) => `<h4 class="bankg">${esc(g)}</h4>${xs.map(x => { const has = used.has(x.key) || usedT.has(x.t.trim());
+    return `<div class="banki${has ? " has" : ""}"><div><b>${esc(x.t)}</b><small>${esc(x.txt.length > 120 ? x.txt.slice(0, 118) + "…" : x.txt)}</small></div>
+      <button type="button" class="btn ghost small" data-bank="${x.key}|${x.type}" ${has ? "disabled" : ""} aria-label="Ajouter ${esc(x.t)}">${has ? "Dans le jeu" : "+ Ajouter"}</button></div>`; }).join("")}`).join("") || `<p class="note">Aucune carte ne correspond.</p>`);
 }
 function bindDeckEditor() {
   $("deckDet").addEventListener("toggle", () => { if ($("deckDet").open) { if (!ST.draftDirty) deckDraftFromSession(); paintDeckEditor(); } });
   $("deckLoad").onclick = () => { const k = $("deckPack").value, pk = TPL.P[k]; ST.draft = copyDeck({ pack: k, cartes: pk.cartes, defis: pk.defis }); ST.draftDirty = true; paintDeckEditor(); $("deckMsg").textContent = "Paquet « " + J.PAQUETS[k].nm + " » chargé. Enregistrez pour l’offrir aux équipes."; };
+  $("deckEmpty").onclick = () => { ST.draft = { pack: "", cartes: [], defis: [] }; ST.draftDirty = true; paintDeckEditor(); $("deckMsg").textContent = "Paquet vide : ajoutez des cartes de la banque ou écrivez les vôtres."; };
+  $("bankPack").onchange = paintBank; $("bankQ").oninput = paintBank;
+  const newId = (arr, pre) => pre + (Math.max(0, ...arr.map(c => +String(c.id).replace(/\D/g, "") || 0)) + 1);
+  $("bankNew").onclick = () => { const cat = $("bankCat").value.trim().toUpperCase() || "NOUVELLE CATÉGORIE"; ST.draft.cartes.push({ id: newId(ST.draft.cartes, ""), cat, t: "", txt: "", v: "" }); ST.draftDirty = true; paintDeckEditor(); const ins = $("deckEd").querySelectorAll('[data-de$="|t"][data-de^="c|"]'); if (ins.length) ins[ins.length - 1].focus(); };
+  $("bankList").addEventListener("click", e => {
+    const b = e.target.closest("[data-bank]"); if (!b) return;
+    const [pk, id, type] = b.dataset.bank.split(/[:|]/), x = bankItems().find(i => i.key === pk + ":" + id && i.type === type); if (!x) return;
+    const cat = $("bankCat").value.trim().toUpperCase();
+    if (type === "c") ST.draft.cartes.push({ id: newId(ST.draft.cartes, ""), cat: cat || x.cat, t: x.t, txt: x.txt, v: x.v, src: x.key });
+    else ST.draft.defis.push({ id: newId(ST.draft.defis, "D"), t: x.t, txt: x.txt, q: x.q, src: x.key });
+    ST.draftDirty = true; paintDeckEditor(); $("deckMsg").textContent = "« " + x.t + " » ajoutée" + (type === "c" ? " dans la catégorie " + (cat || x.cat) : " aux défis") + ". Enregistrez pour l’offrir aux équipes.";
+  });
   $("deckUndo").onclick = () => { deckDraftFromSession(); paintDeckEditor(); $("deckMsg").textContent = "Modifications annulées."; };
   $("deckSave").onclick = async () => {
     const d = ST.draft; if (!d) return;
@@ -921,7 +965,8 @@ async function placeLate() {
 async function launchStep(k) {
   const s = DK[k]; if (!s) return;
   try {
-    if ((s.form || s.team) && !allTeams().length) { if (people().some(([, p]) => p.started)) await formTeams(+($("tsize") || {}).value || 4); }
+    if (choixOpen()) { /* les personnes choisissent elles-mêmes leur équipe */ }
+    else if ((s.form || s.team) && !allTeams().length) { if (people().some(([, p]) => p.started)) await formTeams(+($("tsize") || {}).value || 4); }
     else if (s.form || s.team) { const n = await placeLate(); if (n) toast(n + " personne(s) arrivée(s) en retard ajoutée(s) à une équipe."); }
   } catch (e) { console.warn(e); }
   const min = stepMin(s), id = rid(6), patch = { ...(s.act || {}), etape: { k, id, at: Date.now() }, timer: { id, label: s.nm, dur: min * 60, end: Date.now() + min * 60000, left: 0 } };
@@ -967,9 +1012,70 @@ function paintTimerAdmin() {
   if (late) rh += `<p class="note">${late} personne(s) sans équipe : elles seront ajoutées à la plus petite équipe au prochain lancement d’étape.</p>`;
   setHTML($("tmReady"), rh);
 }
+
+/* ---------- Choix libre des équipes : chaque personne choisit son équipe (utile sans la partie 1) ---------- */
+const choixOpen = () => !!(ST.session && ST.session.choixEq && ST.session.choixEq.ouvert);
+const choixMax = () => ((ST.session && ST.session.choixEq) || {}).max || 6;
+function choixSig() { return choixOpen() + ":" + allTeams().join(",") + ":" + JSON.stringify(((ST.session || {}).pub || {}).roster || {}) + ":" + (me().choixEquipe || "") + ":" + teamOf(ST.me); }
+function choixTeamsHTML() {
+  const roster = ((ST.session || {}).pub || {}).roster || {}, mine = teamOf(ST.me), want = me().choixEquipe, max = choixMax();
+  const pending = want && want !== mine;
+  return `<section class="card narrow" id="choixEq"><h2>${ico("group")}${mine ? "Changer d’équipe" : "Choisissez votre équipe"}</h2>
+    <p class="note">${mine ? "Vous pouvez rejoindre une autre équipe tant que l’animation laisse le choix ouvert." : "Cliquez sur l’équipe que vous voulez rejoindre. Vous pourrez en changer tant que le choix reste ouvert."} Maximum ${max} personnes par équipe.</p>
+    ${pending ? `<p class="choixwait" role="status">${ico("hourglass")}Demande envoyée pour l’équipe ${esc(tName(want))}. L’écran d’animation la confirme dans quelques secondes.</p>` : ""}
+    <div class="choixgrid">${allTeams().map(t => { const m = roster[t] || [], full = m.length >= max && t !== mine, cur = t === mine;
+      return `<button type="button" class="choixt${cur ? " cur" : ""}" data-choose="${t}" style="--tc:${TEAM[t].c}" ${full || cur ? "disabled" : ""} aria-pressed="${cur}">
+        <span class="tdot" style="background:${TEAM[t].c}"></span><b>Équipe ${esc(tName(t))}</b><small>${cur ? "Votre équipe" : full ? "Complète" : m.length + " sur " + max}</small>
+        <span class="choixm">${m.length ? m.map(esc).join(", ") : "Personne pour l’instant"}</span></button>`; }).join("")}</div></section>`;
+}
+function bindChoixOnce() {
+  if (ST.choixBound) return; ST.choixBound = true;
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-choose]"); if (!b || b.disabled) return;
+    savePerson({ choixEquipe: b.dataset.choose, choixAt: Date.now() }); ST.built = null; render();
+  });
+}
+/* Côté animation : applique les choix des personnes (le navigateur de l'animation doit rester ouvert) */
+async function applyChoix() {
+  if (!isOwner() || !choixOpen() || ST.choixBusy) return;
+  const done = ST.session.choixFait || {}, ts = allTeams(), max = choixMax(), add = {}, fait = {};
+  const size = t => members(t).length + Object.values(add).filter(x => x === t).length - Object.keys(add).filter(id => teamOf(id) === t).length;
+  people().forEach(([id, p]) => {
+    const w = p.choixEquipe; if (!w || !ts.includes(w) || teamOf(id) === w || (done[id] || 0) >= (p.choixAt || 0)) return;
+    if (size(w) >= max) { fait[id] = p.choixAt || Date.now(); return; }
+    add[id] = w; fait[id] = p.choixAt || Date.now();
+  });
+  if (!Object.keys(fait).length) return;
+  ST.choixBusy = true;
+  try { await write(P(""), { assign: add, choixFait: fait }); } catch (e) { console.warn(e); } finally { setTimeout(() => { ST.choixBusy = false; }, 800); }
+}
+function choixAdminHTML() {
+  return `<div class="choixadm" id="choixAdm"><h3 class="ch3">Ou laissez chaque personne choisir son équipe</h3>
+    <p class="note">Utile surtout sans la partie 1. Les équipes s’affichent sur les appareils; chaque personne clique sur celle qu’elle veut rejoindre. Gardez cet écran ouvert : c’est lui qui confirme les choix.</p>
+    <div class="row"><label class="f inl"><span>Nombre d’équipes</span><select id="chN">${[2, 3, 4, 5, 6, 7, 8, 9, 10].filter(n => n <= C.TEAMS.length).map(n => `<option ${n === 4 ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+      <label class="f inl"><span>Maximum par équipe</span><select id="chMax">${[3, 4, 5, 6, 7, 8].map(n => `<option ${n === 6 ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+      <button class="btn" type="button" id="chOpen">${ico("group")}<span>Ouvrir le choix des équipes</span></button><button class="btn ghost" type="button" id="chClose" hidden>Fermer le choix</button></div>
+    <p class="note" id="chMsg" role="status"></p></div>`;
+}
+function bindChoixAdmin() {
+  $("chOpen").onclick = async () => {
+    const n = +$("chN").value, max = +$("chMax").value, cur = allTeams();
+    const ids = cur.length >= n ? cur : cur.concat(C.TEAMS.map(t => t.id).filter(t => !cur.includes(t)).slice(0, n - cur.length));
+    await write(P(""), { teams: ids, teamMode: ST.store.DEL, choixEq: { ouvert: true, max } });
+    toast("Choix des équipes ouvert : " + ids.length + " équipes.", 3000);
+  };
+  $("chClose").onclick = () => write(P(""), { choixEq: { ouvert: false } });
+}
+function paintChoixAdmin() {
+  if (!$("choixAdm")) return;
+  const open = choixOpen(); $("chOpen").hidden = open; $("chClose").hidden = !open;
+  const sans = people().filter(([id, p]) => p.started && !teamOf(id)).length;
+  $("chMsg").textContent = open ? "Choix ouvert (" + allTeams().length + " équipes, " + choixMax() + " personnes au plus)." + (sans ? " " + sans + " personne(s) n’ont pas encore choisi." : " Tout le monde a une équipe.") : "";
+}
+
 /* Pendant une étape d'équipe, les personnes qui arrivent sont placées automatiquement */
 async function autoTeams() {
-  if (!isOwner() || ST.autoBusy) return;
+  if (!isOwner() || ST.autoBusy || choixOpen()) return;
   const et = etapeOf(), s = et && DK[et.k]; if (!s || !(s.team || s.form)) return;
   const waiting = people().filter(([id, p]) => p.started && !teamOf(id)); if (!waiting.length) return;
   ST.autoBusy = true;
@@ -1693,7 +1799,7 @@ function synthData() {
 function paintParties() {
   if (!$("jadm")) return;
   $("swJeu").checked = jeuOpen(); $("swEtSi").checked = etSiOpen(); $("swCaia").checked = caiaOpen(); $("swGal").checked = !!(ST.session.caia && ST.session.caia.galerie);
-  paintTimerAdmin(); paintDiable(); if (ST.proj) paintProj();
+  paintTimerAdmin(); paintDiable(); paintChoixAdmin(); if (ST.proj) paintProj();
   if (allTeams().length && !ST.kitN && $("kitN") && document.activeElement !== $("kitN")) { $("kitN").value = allTeams().length; ST.kitN = true; }
   document.querySelectorAll("[data-jsec]").forEach(c => { c.checked = secOn(c.dataset.jsec); });
   const ts = allTeams();
